@@ -1,0 +1,63 @@
+[
+    {
+        "hostname": "R1",
+        "interfaces": [
+            {
+                "name": "GigabitEthernet0/0",
+                "ip": "192.168.1.1",
+                "subnet": "255.255.255.0",
+                "bandwidth": 100000
+            },
+            {
+                "name": "GigabitEthernet0/1",
+                "ip": "10.0.0.1",
+                "subnet": "255.255.255.252",
+                "bandwidth": 10000
+            }
+        ],
+        "routing_protocols": [
+            "OSPF",
+            "BGP"
+        ]
+    },
+    {
+        "hostname": "R2",
+        "interfaces": [
+            {
+                "name": "GigabitEthernet0/0",
+                "ip": "10.0.0.2",
+                "subnet": "255.255.255.252",
+                "bandwidth": 50000
+            },
+            {
+                "name": "GigabitEthernet0/1",
+                "ip": "10.0.0.5",
+                "subnet": "255.255.255.252",
+                "bandwidth": 20000
+            }
+        ],
+        "routing_protocols": [
+            "OSPF"
+        ]
+    },
+    {
+        "hostname": "R3",
+        "interfaces": [
+            {
+                "name": "GigabitEthernet0/0",
+                "ip": "192.168.1.2",
+                "subnet": "255.255.255.0",
+                "bandwidth": 100000
+            },
+            {
+                "name": "GigabitEthernet0/1",
+                "ip": "10.0.0.6",
+                "subnet": "255.255.255.252",
+                "bandwidth": 20000
+            }
+        ],
+        "routing_protocols": [
+            "BGP"
+        ]
+    }
+]

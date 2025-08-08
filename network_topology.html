@@ -1,0 +1,170 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 700px;
+                 background-color: #222222;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+             #config {
+                 float: left;
+                 width: 400px;
+                 height: 600px;
+             }
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+            <div id="config"></div>
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "lightblue", "font": {"color": "white"}, "id": "R1", "label": "R1", "shape": "dot", "size": 10, "title": "\u003cb\u003eR1\u003c/b\u003e\u003cbr\u003e\u003cb\u003eInterfaces:\u003c/b\u003e\u003cbr\u003eGigabitEthernet0/0 - 192.168.1.1/255.255.255.0 (BW: 100000)\u003cbr\u003eGigabitEthernet0/1 - 10.0.0.1/255.255.255.252 (BW: 10000)\u003cbr\u003e\u003cb\u003eVLANs:\u003c/b\u003e None\u003cbr\u003e\u003cb\u003eProtocols:\u003c/b\u003e OSPF, BGP"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 192.168.1.1/255.255.255.0", "label": "Missing: 192.168.1.1/255.255.255.0", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e192.168.1.1/255.255.255.0"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 10.0.0.1/255.255.255.252", "label": "Missing: 10.0.0.1/255.255.255.252", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e10.0.0.1/255.255.255.252"}, {"color": "lightblue", "font": {"color": "white"}, "id": "R2", "label": "R2", "shape": "dot", "size": 10, "title": "\u003cb\u003eR2\u003c/b\u003e\u003cbr\u003e\u003cb\u003eInterfaces:\u003c/b\u003e\u003cbr\u003eGigabitEthernet0/0 - 10.0.0.2/255.255.255.252 (BW: 50000)\u003cbr\u003eGigabitEthernet0/1 - 10.0.0.5/255.255.255.252 (BW: 20000)\u003cbr\u003e\u003cb\u003eVLANs:\u003c/b\u003e None\u003cbr\u003e\u003cb\u003eProtocols:\u003c/b\u003e OSPF"}, {"color": "lightblue", "font": {"color": "white"}, "id": "R3", "label": "R3", "shape": "dot", "size": 10, "title": "\u003cb\u003eR3\u003c/b\u003e\u003cbr\u003e\u003cb\u003eInterfaces:\u003c/b\u003e\u003cbr\u003eGigabitEthernet0/0 - 192.168.1.2/255.255.255.0 (BW: 100000)\u003cbr\u003eGigabitEthernet0/1 - 10.0.0.6/255.255.255.252 (BW: 20000)\u003cbr\u003e\u003cb\u003eVLANs:\u003c/b\u003e None\u003cbr\u003e\u003cb\u003eProtocols:\u003c/b\u003e BGP"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 10.0.0.2/255.255.255.252", "label": "Missing: 10.0.0.2/255.255.255.252", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e10.0.0.2/255.255.255.252"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 10.0.0.5/255.255.255.252", "label": "Missing: 10.0.0.5/255.255.255.252", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e10.0.0.5/255.255.255.252"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 192.168.1.2/255.255.255.0", "label": "Missing: 192.168.1.2/255.255.255.0", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e192.168.1.2/255.255.255.0"}, {"color": "orange", "font": {"color": "white"}, "id": "Missing: 10.0.0.6/255.255.255.252", "label": "Missing: 10.0.0.6/255.255.255.252", "shape": "dot", "size": 10, "title": "\u003cb\u003eMissing Subnet:\u003c/b\u003e\u003cbr\u003e10.0.0.6/255.255.255.252"}]);
+                  edges = new vis.DataSet([{"color": "orange", "from": "R1", "to": "Missing: 192.168.1.1/255.255.255.0", "width": 1}, {"color": "orange", "from": "R1", "to": "Missing: 10.0.0.1/255.255.255.252", "width": 1}, {"bandwidth": 10000, "color": "red", "from": "R1", "title": "Bandwidth: 10000 kbps\u003cbr\u003eCurrent Load: 15973 kbps", "to": "R2", "traffic": 15973, "width": 1}, {"bandwidth": 100000, "color": "yellow", "from": "R1", "title": "Bandwidth: 100000 kbps\u003cbr\u003eCurrent Load: 121586 kbps", "to": "R3", "traffic": 121586, "width": 1}, {"color": "orange", "from": "R2", "to": "Missing: 10.0.0.2/255.255.255.252", "width": 1}, {"color": "orange", "from": "R2", "to": "Missing: 10.0.0.5/255.255.255.252", "width": 1}, {"bandwidth": 20000, "color": "white", "from": "R2", "title": "Bandwidth: 20000 kbps\u003cbr\u003eCurrent Load: 14062 kbps", "to": "R3", "traffic": 14062, "width": 1}, {"color": "orange", "from": "R3", "to": "Missing: 192.168.1.2/255.255.255.0", "width": 1}, {"color": "orange", "from": "R3", "to": "Missing: 10.0.0.6/255.255.255.252", "width": 1}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": true,
+        "filter": [
+            "physics"
+        ]
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+                  // if this network requires displaying the configure window,
+                  // put it in its div
+                  options.configure["container"] = document.getElementById("config");
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
